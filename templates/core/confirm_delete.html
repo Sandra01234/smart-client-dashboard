@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Confirm Delete | SmartDash{% endblock %}
+{% block content %}
+<div class="mb-6 flex items-center">
+    <a href="{% url cancel_url %}" class="text-gray-500 hover:text-indigo-600 mr-4 transition-colors"><i class="fa-solid fa-arrow-left"></i> Back</a>
+    <h2 class="text-2xl font-bold text-gray-800">Confirm Deletion</h2>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-red-200 p-8 max-w-lg mx-auto text-center mt-10">
+    <div class="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
+        <i class="fa-solid fa-exclamation-triangle"></i>
+    </div>
+    <h3 class="text-xl font-bold text-gray-900 mb-2">Delete {{ type }}?</h3>
+    <p class="text-gray-500 mb-8">
+        Are you sure you want to delete the {{ type|lower }} <strong>"{{ object }}"</strong>?
+        <br>
+        <span class="text-red-500 text-sm mt-2 block">Warning: This action cannot be undone. All associated data will also be removed.</span>
+    </p>
+    
+    <form method="post" class="flex justify-center space-x-4">
+        {% csrf_token %}
+        <a href="{% url cancel_url %}" class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 px-5 py-2.5 rounded-lg text-sm font-medium transition-colors shadow-sm">
+            Cancel
+        </a>
+        <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors shadow-sm">
+            Yes, Delete It
+        </button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,446 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | SmartDash{% endblock %}
+
+{% block content %}
+<section class="grid grid-cols-1 xl:grid-cols-[1.3fr_0.9fr] gap-6">
+    <div class="relative overflow-hidden rounded-[32px] p-8 lg:p-10 text-white shadow-[0_24px_70px_rgba(16,35,63,0.18)]"
+        style="background: linear-gradient(135deg, #10233f 0%, #17355d 52%, #1b7f8f 100%);">
+        <div class="absolute inset-0 opacity-70 pointer-events-none"
+            style="background: radial-gradient(circle at top right, rgba(214,169,85,0.32), transparent 24%), radial-gradient(circle at left bottom, rgba(255,255,255,0.12), transparent 18%);"></div>
+        <div class="relative">
+            <p class="text-xs uppercase tracking-[0.28em] text-slate-300">Executive Command Center</p>
+            <h2 class="text-3xl lg:text-5xl font-extrabold tracking-tight mt-4 leading-tight">
+                See what is moving, what is blocked, and what needs action next.
+            </h2>
+            <p class="text-slate-200/90 mt-4 max-w-2xl text-base lg:text-lg leading-7">
+                A professional operations view for clients, projects, tasks, and delivery risk. Designed to feel clear in a demo and useful in real work.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8">
+                <a href="{% url 'task_list' %}?deadline=overdue" class="rounded-[24px] bg-white/12 border border-white/15 p-5 hover:bg-white/16 transition">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm text-slate-200">Overdue Tasks</p>
+                        <i class="fa-solid fa-triangle-exclamation text-amber-300"></i>
+                    </div>
+                    <p class="text-3xl font-extrabold mt-3">{{ stats.overdue_tasks }}</p>
+                    <p class="text-xs text-slate-300 mt-2">Open the risk queue</p>
+                </a>
+                <a href="{% url 'task_list' %}?deadline=week" class="rounded-[24px] bg-white/12 border border-white/15 p-5 hover:bg-white/16 transition">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm text-slate-200">Due This Week</p>
+                        <i class="fa-solid fa-calendar-day text-cyan-200"></i>
+                    </div>
+                    <p class="text-3xl font-extrabold mt-3">{{ stats.due_soon_tasks }}</p>
+                    <p class="text-xs text-slate-300 mt-2">Review upcoming delivery</p>
+                </a>
+                <a href="{% url 'project_list' %}?deadline=overdue" class="rounded-[24px] bg-white/12 border border-white/15 p-5 hover:bg-white/16 transition">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm text-slate-200">At-Risk Projects</p>
+                        <i class="fa-solid fa-briefcase text-emerald-200"></i>
+                    </div>
+                    <p class="text-3xl font-extrabold mt-3">{{ stats.at_risk_projects }}</p>
+                    <p class="text-xs text-slate-300 mt-2">Check project health</p>
+                </a>
+            </div>
+
+            <div class="flex flex-wrap gap-3 mt-8">
+                <a href="{% url 'task_create' %}" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white text-slate-900 text-sm font-semibold shadow-sm">
+                    <i class="fa-solid fa-plus text-teal-700"></i>Create Task
+                </a>
+                <a href="{% url 'project_create' %}" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl border border-white/20 text-white text-sm font-semibold bg-white/10 hover:bg-white/15">
+                    <i class="fa-solid fa-briefcase"></i>New Project
+                </a>
+                <a href="{% url 'client_create' %}" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl border border-white/20 text-white text-sm font-semibold bg-white/10 hover:bg-white/15">
+                    <i class="fa-solid fa-user-plus"></i>Add Client
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel-strong rounded-[32px] p-6 lg:p-7">
+        <div class="flex items-start justify-between gap-4">
+            <div>
+                <p class="text-xs uppercase tracking-[0.24em] text-slate-400">Delivery Score</p>
+                <h3 class="text-2xl font-extrabold text-slate-900 mt-2">{{ stats.completion_rate }}%</h3>
+                <p class="text-sm text-slate-500 mt-2">Current completion rate across all tracked tasks.</p>
+            </div>
+            <div class="w-14 h-14 rounded-[22px] flex items-center justify-center text-white"
+                style="background: linear-gradient(135deg, #10233f, #1b7f8f);">
+                <i class="fa-solid fa-chart-line text-lg"></i>
+            </div>
+        </div>
+
+        <div class="mt-8 space-y-4">
+            <div class="rounded-[24px] border border-slate-200 bg-slate-50/80 p-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-slate-500">Clients</span>
+                    <span class="text-xl font-extrabold text-slate-900">{{ stats.clients_count }}</span>
+                </div>
+            </div>
+            <div class="rounded-[24px] border border-slate-200 bg-slate-50/80 p-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-slate-500">Active Projects</span>
+                    <span class="text-xl font-extrabold text-slate-900">{{ stats.active_projects }}</span>
+                </div>
+            </div>
+            <div class="rounded-[24px] border border-slate-200 bg-slate-50/80 p-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-slate-500">Completed Tasks</span>
+                    <span class="text-xl font-extrabold text-slate-900">{{ stats.completed_tasks }}</span>
+                </div>
+            </div>
+            <div class="rounded-[24px] border border-slate-200 bg-slate-50/80 p-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-slate-500">Tasks In Progress</span>
+                    <span class="text-xl font-extrabold text-slate-900">{{ stats.in_progress_tasks }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="grid grid-cols-1 xl:grid-cols-[1fr_0.9fr] gap-6 mt-8">
+    <div class="panel-strong rounded-[28px] p-6">
+        <div class="flex items-center justify-between mb-5">
+            <div>
+                <p class="text-xs uppercase tracking-[0.24em] text-slate-400">Daily Briefing</p>
+                <h3 class="text-xl font-bold text-slate-900 mt-2">{{ briefing.headline }}</h3>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+        </div>
+        <div class="space-y-3">
+            {% for line in briefing.lines %}
+            <div class="rounded-[20px] border border-slate-200 bg-slate-50/80 px-4 py-3 text-sm text-slate-700">
+                {{ line }}
+            </div>
+            {% endfor %}
+        </div>
+        <div class="mt-4 rounded-[20px] border border-cyan-100 bg-cyan-50/70 px-4 py-4">
+            <p class="text-xs uppercase tracking-[0.22em] text-cyan-700">Recommendation</p>
+            <p class="text-sm text-slate-700 mt-2">{{ briefing.recommendation }}</p>
+        </div>
+    </div>
+
+    <div class="panel-strong rounded-[28px] p-6">
+        <div class="flex items-center justify-between mb-5">
+            <div>
+                <p class="text-xs uppercase tracking-[0.24em] text-slate-400">Smart Assistant</p>
+                <h3 class="text-xl font-bold text-slate-900 mt-2">Ask the dashboard</h3>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                <i class="fa-solid fa-robot"></i>
+            </div>
+        </div>
+        <form method="get" class="space-y-4">
+            <input type="text" name="ask" value="{{ assistant_prompt }}" placeholder="Ask about focus, risk, deadlines, or workload" class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-100 focus:border-cyan-500">
+            <button type="submit" class="px-5 py-3 rounded-2xl text-sm font-semibold text-white shadow-sm"
+                style="background: linear-gradient(135deg, #10233f, #1b7f8f);">
+                Generate insight
+            </button>
+        </form>
+        <div class="mt-4 rounded-[20px] border border-slate-200 bg-slate-50/80 p-4 min-h-[132px]">
+            {% if assistant_response %}
+            <p class="text-sm text-slate-700 leading-7">{{ assistant_response }}</p>
+            {% else %}
+            <div class="space-y-2 text-sm text-slate-500">
+                <p>Try prompts like:</p>
+                <p>`What should the team focus on today?`</p>
+                <p>`Who is busiest right now?`</p>
+                <p>`What is the main project risk?`</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mt-8">
+    <a href="{% url 'task_list' %}?status=Pending" class="panel-strong metric-shell rounded-[26px] p-6 hover:shadow-[0_18px_50px_rgba(16,35,63,0.10)] transition">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-slate-500">Pending Tasks</p>
+                <p class="text-3xl font-extrabold text-slate-900 mt-2">{{ stats.pending_tasks }}</p>
+                <p class="text-xs text-slate-400 mt-2">View open work waiting to start.</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <i class="fa-solid fa-hourglass-half"></i>
+            </div>
+        </div>
+    </a>
+    <a href="{% url 'task_list' %}?status=In+Progress" class="panel-strong metric-shell rounded-[26px] p-6 hover:shadow-[0_18px_50px_rgba(16,35,63,0.10)] transition">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-slate-500">In Progress</p>
+                <p class="text-3xl font-extrabold text-slate-900 mt-2">{{ stats.in_progress_tasks }}</p>
+                <p class="text-xs text-slate-400 mt-2">Review active workstreams.</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                <i class="fa-solid fa-spinner"></i>
+            </div>
+        </div>
+    </a>
+    <a href="{% url 'task_list' %}?status=Completed" class="panel-strong metric-shell rounded-[26px] p-6 hover:shadow-[0_18px_50px_rgba(16,35,63,0.10)] transition">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-slate-500">Completed</p>
+                <p class="text-3xl font-extrabold text-slate-900 mt-2">{{ stats.completed_tasks }}</p>
+                <p class="text-xs text-slate-400 mt-2">See recently delivered work.</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i class="fa-solid fa-check"></i>
+            </div>
+        </div>
+    </a>
+    <a href="{% url 'project_list' %}" class="panel-strong metric-shell rounded-[26px] p-6 hover:shadow-[0_18px_50px_rgba(16,35,63,0.10)] transition">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-slate-500">All Projects</p>
+                <p class="text-3xl font-extrabold text-slate-900 mt-2">{{ stats.projects_count }}</p>
+                <p class="text-xs text-slate-400 mt-2">Open the full pipeline view.</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-cyan-50 text-cyan-700 flex items-center justify-center">
+                <i class="fa-solid fa-briefcase"></i>
+            </div>
+        </div>
+    </a>
+</section>
+
+<section class="grid grid-cols-1 xl:grid-cols-3 gap-6 mt-8">
+    <div class="panel-strong rounded-[28px] p-6 xl:col-span-2">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <p class="text-xs uppercase tracking-[0.24em] text-slate-400">Task Insight</p>
+                <h3 class="text-xl font-bold text-slate-900 mt-2">Task lifecycle distribution</h3>
+            </div>
+            <a href="{% url 'task_list' %}" class="text-sm font-semibold text-teal-700 hover:text-teal-900">Open tasks</a>
+        </div>
+        <div class="relative min-h-[330px] flex items-center justify-center">
+            <canvas id="taskChart"></canvas>
+            {% if stats.pending_tasks == 0 and stats.in_progress_tasks == 0 and stats.completed_tasks == 0 %}
+            <div class="absolute inset-0 flex items-center justify-center text-slate-400">No task data available</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="panel-strong rounded-[28px] p-6">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <p class="text-xs uppercase tracking-[0.24em] text-slate-400">Project Insight</p>
+                <h3 class="text-xl font-bold text-slate-900 mt-2">Delivery mix</h3>
+            </div>
+            <a href="{% url 'project_list' %}" class="text-sm font-semibold text-teal-700 hover:text-teal-900">Open projects</a>
+        </div>
+        <div class="relative min-h-[330px] flex items-center justify-center">
+            <canvas id="projectChart"></canvas>
+        </div>
+    </div>
+</section>
+
+<section class="grid grid-cols-1 xl:grid-cols-3 gap-6 mt-8">
+    <div class="panel-strong rounded-[28px] p-6 xl:col-span-2">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <p class="text-xs uppercase tracking-[0.24em] text-slate-400">Priority Queue</p>
+                <h3 class="text-xl font-bold text-slate-900 mt-2">Upcoming deadlines</h3>
+            </div>
+            <a href="{% url 'task_list' %}?deadline=week" class="text-sm font-semibold text-teal-700 hover:text-teal-900">Review queue</a>
+        </div>
+        <div class="space-y-4">
+            {% for task in upcoming_deadlines %}
+            <a href="{% url 'task_list' %}?project={{ task.project.id }}" class="block rounded-[24px] border border-slate-200 bg-slate-50/80 p-5 hover:bg-slate-50 transition">
+                <div class="flex items-start justify-between gap-4">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-3 flex-wrap">
+                            <p class="font-semibold text-slate-900">{{ task.title }}</p>
+                            <span class="pill-chip"><i class="fa-solid fa-briefcase text-slate-500"></i>{{ task.project.name }}</span>
+                        </div>
+                        <p class="text-sm text-slate-500 mt-2">
+                            {% if task.assigned_to %}Assigned to {{ task.assigned_to.username }}{% else %}Currently unassigned{% endif %}
+                        </p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <p class="text-sm font-bold {% if task.deadline < today %}text-rose-600{% elif task.deadline == today %}text-amber-600{% else %}text-slate-700{% endif %}">
+                            {{ task.deadline|date:"M d, Y" }}
+                        </p>
+                        <p class="text-xs text-slate-400 mt-1">{{ task.get_status_display }}</p>
+                    </div>
+                </div>
+            </a>
+            {% empty %}
+            <div class="rounded-[24px] border border-dashed border-slate-200 bg-slate-50/70 p-10 text-center text-slate-400">
+                <i class="fa-solid fa-calendar-check text-4xl mb-4 text-slate-300"></i>
+                <p>No open deadlines are coming up.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="panel-strong rounded-[28px] p-6">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <p class="text-xs uppercase tracking-[0.24em] text-slate-400">Team Signal</p>
+                <h3 class="text-xl font-bold text-slate-900 mt-2">Workload view</h3>
+            </div>
+            <a href="{% url 'profile' %}" class="text-sm font-semibold text-teal-700 hover:text-teal-900">Open profile</a>
+        </div>
+        <div class="space-y-4">
+            {% for member in workload_snapshot %}
+            <div class="rounded-[24px] border border-slate-200 bg-white p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl text-white flex items-center justify-center font-bold"
+                            style="background: linear-gradient(135deg, #10233f, #1b7f8f);">
+                            {{ member.username|make_list|first|upper }}
+                        </div>
+                        <div>
+                            <p class="font-semibold text-slate-900">{{ member.username }}</p>
+                            <p class="text-xs text-slate-400">{{ member.total_tasks }} assigned tasks</p>
+                        </div>
+                    </div>
+                    <span class="text-sm font-bold text-slate-700">{{ member.open_tasks }} open</span>
+                </div>
+                <div class="flex items-center justify-between text-xs text-slate-500">
+                    <span>Overdue items</span>
+                    <span class="{% if member.overdue_tasks %}text-rose-600{% else %}text-emerald-600{% endif %} font-bold">{{ member.overdue_tasks }}</span>
+                </div>
+            </div>
+            {% empty %}
+            <div class="rounded-[24px] border border-dashed border-slate-200 bg-slate-50/70 p-10 text-center text-slate-400">
+                <i class="fa-solid fa-users-slash text-4xl mb-4 text-slate-300"></i>
+                <p>Assign tasks to team members to unlock workload insights.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="panel-strong rounded-[28px] p-6 mt-8">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <p class="text-xs uppercase tracking-[0.24em] text-slate-400">Live Feed</p>
+            <h3 class="text-xl font-bold text-slate-900 mt-2">Recent activity</h3>
+        </div>
+        <a href="{% url 'task_list' %}" class="text-sm font-semibold text-teal-700 hover:text-teal-900">Open operations</a>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {% for act in recent_activities %}
+        <div class="rounded-[22px] border border-slate-200 bg-slate-50/80 p-4 flex gap-4">
+            <div class="w-10 h-10 rounded-2xl bg-cyan-50 text-cyan-700 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-bolt"></i>
+            </div>
+            <div>
+                <p class="text-sm font-semibold text-slate-800">{{ act.action_description }}</p>
+                <p class="text-xs text-slate-400 mt-2">{{ act.timestamp|timesince }} ago</p>
+            </div>
+        </div>
+        {% empty %}
+        <div class="rounded-[24px] border border-dashed border-slate-200 bg-slate-50/70 p-10 text-center text-slate-400 lg:col-span-2">
+            <i class="fa-solid fa-ghost text-4xl mb-4 text-slate-300"></i>
+            <p>No recent activity yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const taskCanvas = document.getElementById('taskChart');
+        const projectCanvas = document.getElementById('projectChart');
+        if (!taskCanvas || !projectCanvas) return;
+
+        const taskCtx = taskCanvas.getContext('2d');
+        const projectCtx = projectCanvas.getContext('2d');
+        const pending = {{ stats.pending_tasks|default:0 }};
+        const inProgress = {{ stats.in_progress_tasks|default:0 }};
+        const completed = {{ stats.completed_tasks|default:0 }};
+
+        if (pending + inProgress + completed > 0) {
+            new Chart(taskCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Pending', 'In Progress', 'Completed'],
+                    datasets: [{
+                        data: [pending, inProgress, completed],
+                        backgroundColor: ['#d6a955', '#58bed0', '#17355d'],
+                        borderWidth: 0,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                color: '#475569',
+                                padding: 20
+                            }
+                        }
+                    },
+                    cutout: '72%'
+                }
+            });
+        } else {
+            new Chart(taskCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['No Data'],
+                    datasets: [{
+                        data: [1],
+                        backgroundColor: ['#e2e8f0'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                    cutout: '72%'
+                }
+            });
+        }
+
+        new Chart(projectCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Pending', 'In Progress', 'Completed'],
+                datasets: [{
+                    label: 'Projects',
+                    data: [
+                        {{ project_status_breakdown.pending|default:0 }},
+                        {{ project_status_breakdown.in_progress|default:0 }},
+                        {{ project_status_breakdown.completed|default:0 }}
+                    ],
+                    backgroundColor: ['#d6a955', '#58bed0', '#17355d'],
+                    borderRadius: 14,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0, color: '#64748b' },
+                        grid: { color: '#e2e8f0' }
+                    },
+                    x: {
+                        ticks: { color: '#64748b' },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

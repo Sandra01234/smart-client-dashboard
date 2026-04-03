@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile | SmartDash{% endblock %}
+
+{% block content %}
+<div class="rounded-[28px] p-6 md:p-7 mb-6 text-white shadow-[0_18px_50px_rgba(16,35,63,0.12)]" style="background: linear-gradient(135deg, #10233f 0%, #1b7f8f 100%);">
+    <p class="text-xs uppercase tracking-[0.24em] text-slate-300">Account Center</p>
+    <h2 class="text-3xl font-extrabold mt-2">Your Profile</h2>
+    <p class="text-slate-200 text-sm mt-2">Manage your identity details so the workspace feels complete and professional for each signed-in user.</p>
+</div>
+
+<div class="grid grid-cols-1 xl:grid-cols-[0.9fr_1.4fr] gap-6">
+    <section class="panel-strong rounded-[28px] p-6">
+        <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-[22px] text-white flex items-center justify-center text-2xl font-bold"
+                style="background: linear-gradient(135deg, #10233f, #1b7f8f);">
+                {{ user.username|make_list|first|upper }}
+            </div>
+            <div>
+                <h3 class="text-xl font-bold text-slate-900">{{ user.get_full_name|default:user.username }}</h3>
+                <p class="text-sm text-slate-500">{{ user.email|default:"No email added yet" }}</p>
+                <p class="text-xs text-slate-400 mt-1">{{ user.get_role_display }}</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 xl:grid-cols-1 gap-4 mt-6">
+            <div class="rounded-[22px] border border-slate-200 bg-slate-50/80 p-4">
+                <p class="text-xs uppercase tracking-[0.22em] text-slate-400">Assigned Tasks</p>
+                <p class="text-3xl font-extrabold text-slate-900 mt-2">{{ profile_stats.assigned_tasks }}</p>
+            </div>
+            <div class="rounded-[22px] border border-slate-200 bg-slate-50/80 p-4">
+                <p class="text-xs uppercase tracking-[0.22em] text-slate-400">Completed</p>
+                <p class="text-3xl font-extrabold text-slate-900 mt-2">{{ profile_stats.completed_tasks }}</p>
+            </div>
+            <div class="rounded-[22px] border border-slate-200 bg-slate-50/80 p-4">
+                <p class="text-xs uppercase tracking-[0.22em] text-slate-400">Active Projects</p>
+                <p class="text-3xl font-extrabold text-slate-900 mt-2">{{ profile_stats.active_projects }}</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel-strong rounded-[28px] p-6">
+        <div class="mb-6">
+            <p class="text-xs uppercase tracking-[0.24em] text-slate-400">Edit Details</p>
+            <h3 class="text-2xl font-bold text-slate-900 mt-2">Profile Information</h3>
+            <p class="text-sm text-slate-500 mt-2">Update how your name and account information appear across the dashboard.</p>
+        </div>
+
+        <form method="post" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="{% if field.name == 'email' or field.name == 'username' %}md:col-span-2{% endif %}">
+                <label class="block text-sm font-semibold text-slate-700 mb-2">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<p class="text-rose-500 text-xs mt-2">{{ field.errors.0 }}</p>{% endif %}
+            </div>
+            {% endfor %}
+            <div class="md:col-span-2 flex items-center justify-between pt-2">
+                <p class="text-sm text-slate-400">Your role is managed by the system administrator.</p>
+                <button type="submit" class="px-5 py-3 rounded-2xl text-sm font-semibold text-white shadow-sm"
+                    style="background: linear-gradient(135deg, #10233f, #1b7f8f);">
+                    Save Profile
+                </button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}New Project | SmartDash{% endblock %}
+{% block content %}
+<div class="mb-6 flex items-center">
+    <a href="{% url 'project_list' %}" class="text-gray-500 hover:text-indigo-600 mr-4 transition-colors"><i class="fa-solid fa-arrow-left"></i> Back</a>
+    <h2 class="text-2xl font-bold text-gray-800">{% if is_update %}Edit Project{% else %}New Project{% endif %}</h2>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 max-w-2xl">
+    <form method="post" class="space-y-5">
+        {% csrf_token %}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {% for field in form %}
+            <div class="{% if field.name == 'description' or field.name == 'name' or field.name == 'client' %}col-span-1 md:col-span-2{% endif %}">
+                <label class="block text-sm font-medium text-gray-700 mb-1">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<p class="text-red-500 text-xs mt-1">{{ field.errors.0 }}</p>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% if is_update %}
+        <div class="rounded-2xl border border-cyan-100 bg-cyan-50/70 px-4 py-4">
+            <label class="flex items-start gap-3">
+                <input type="checkbox" name="regenerate_ai_tasks" value="1" class="mt-1 h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                <span>
+                    <span class="block text-sm font-semibold text-slate-800">Refresh AI-generated tasks</span>
+                    <span class="block text-xs text-slate-500 mt-1">Use the current project name, type, and description to rebuild only the AI-generated task plan. Manual tasks stay untouched, and the AI plan is capped at 6 tasks.</span>
+                </span>
+            </label>
+        </div>
+        {% else %}
+        <div class="rounded-2xl border border-cyan-100 bg-cyan-50/70 px-4 py-4 text-sm text-slate-600">
+            <label class="flex items-start gap-3">
+                <input type="checkbox" name="generate_ai_tasks" value="1" class="mt-1 h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                <span>
+                    <span class="block text-sm font-semibold text-slate-800">Generate AI starter tasks</span>
+                    <span class="block text-xs text-slate-500 mt-1">Optional. Create a short AI task plan from the project name, type, and description. The AI plan is capped at 6 tasks.</span>
+                </span>
+            </label>
+        </div>
+        {% endif %}
+        <div class="pt-4 flex justify-end">
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors shadow-sm">
+                {% if is_update %}Update Project{% else %}Save Project{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

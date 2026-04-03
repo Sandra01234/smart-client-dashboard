@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}Projects | SmartDash{% endblock %}
+{% block content %}
+<div class="rounded-[28px] p-6 md:p-7 mb-6 text-white shadow-[0_18px_50px_rgba(16,35,63,0.12)]" style="background: linear-gradient(135deg, #10233f 0%, #17355d 45%, #1b7f8f 100%);">
+    <div class="flex justify-between items-center gap-4">
+        <div>
+            <p class="text-xs uppercase tracking-[0.24em] text-slate-300">Delivery Pipeline</p>
+            <h2 class="text-3xl font-extrabold mt-2">Projects</h2>
+            <p class="text-slate-200 text-sm mt-2">Monitor execution status, completion progress, and deadline confidence across all accounts.</p>
+        </div>
+        <a href="{% url 'project_create' %}" class="bg-white text-slate-900 px-4 py-3 rounded-2xl text-sm font-semibold transition-colors shadow-sm">
+            <i class="fa-solid fa-plus mr-2"></i>New Project
+        </a>
+    </div>
+</div>
+
+<form method="get" class="panel-strong rounded-[26px] p-4 mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
+        <div class="xl:col-span-2">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Search projects</label>
+            <input type="text" name="q" value="{{ filters.q }}" placeholder="Try: website, overdue tasks, projects due this week" class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500">
+            {% if search_hint %}
+            <p class="text-xs text-teal-700 mt-2">{{ search_hint }}</p>
+            {% endif %}
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+            <select name="status" class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500">
+                <option value="">All statuses</option>
+                {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Priority</label>
+            <select name="priority" class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500">
+                <option value="">All priorities</option>
+                {% for value, label in priority_choices %}
+                <option value="{{ value }}" {% if filters.priority == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Deadline</label>
+            <select name="deadline" class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500">
+                <option value="">Any deadline</option>
+                <option value="overdue" {% if filters.deadline == 'overdue' %}selected{% endif %}>Overdue</option>
+                <option value="week" {% if filters.deadline == 'week' %}selected{% endif %}>Due in 7 days</option>
+                <option value="none" {% if filters.deadline == 'none' %}selected{% endif %}>No deadline</option>
+            </select>
+        </div>
+    </div>
+    <div class="mt-4 rounded-2xl border border-cyan-100 bg-cyan-50/70 px-4 py-3 text-sm text-slate-600">
+        AI project notes are based on deadline pressure, overdue work, and each project's selected type.
+    </div>
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mt-4">
+        <p class="text-sm text-gray-500">{{ projects_count }} project{{ projects_count|pluralize }} found</p>
+        <div class="flex items-center gap-3">
+            <label class="text-sm text-gray-500">Sort</label>
+            <select name="sort" class="rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500">
+                <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Newest first</option>
+                <option value="oldest" {% if filters.sort == 'oldest' %}selected{% endif %}>Oldest first</option>
+                <option value="deadline" {% if filters.sort == 'deadline' %}selected{% endif %}>Deadline</option>
+                <option value="priority" {% if filters.sort == 'priority' %}selected{% endif %}>Priority</option>
+                <option value="name" {% if filters.sort == 'name' %}selected{% endif %}>Name</option>
+            </select>
+            <a href="{{ clear_filters_url }}" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900">Clear</a>
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors shadow-sm">Apply filters</button>
+        </div>
+    </div>
+</form>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for project in projects %}
+    <div class="panel-strong rounded-[26px] overflow-hidden hover:shadow-[0_18px_50px_rgba(16,35,63,0.12)] transition-all flex flex-col">
+        <div class="p-5 border-b border-gray-100 flex justify-between items-start">
+            <div>
+                <h3 class="font-bold text-gray-900 text-lg mb-1">{{ project.name }}</h3>
+                <p class="text-xs font-medium text-indigo-600"><i class="fa-regular fa-building mr-1"></i>{{ project.client.name }}</p>
+            </div>
+            {% if project.status == 'Completed' %}
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">Completed</span>
+            {% elif project.status == 'In Progress' %}
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">In Progress</span>
+            {% else %}
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">Pending</span>
+            {% endif %}
+        </div>
+        <div class="p-5 flex-1 text-sm text-gray-600">
+            <p class="line-clamp-2 mb-4">{{ project.description|default:"No description provided." }}</p>
+            <div class="flex items-center justify-between text-xs text-gray-500 mb-4">
+                <span>{{ project.completed_tasks }}/{{ project.total_tasks }} tasks complete</span>
+                <span>{% if project.total_tasks %}{% widthratio project.completed_tasks project.total_tasks 100 %}%{% else %}0%{% endif %}</span>
+            </div>
+            <div class="w-full bg-gray-100 rounded-full h-2 mb-4 overflow-hidden">
+                <div class="bg-indigo-500 h-2 rounded-full" style="width:{% if project.total_tasks %}{% widthratio project.completed_tasks project.total_tasks 100 %}{% else %}0{% endif %}%"></div>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-3 mb-4">
+                <div class="flex items-center justify-between gap-3">
+                    <span class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">AI Health</span>
+                    <span class="text-xs font-semibold {% if project.health.status == 'Critical' %}text-rose-600{% elif project.health.status == 'Needs Attention' %}text-amber-600{% elif project.health.status == 'Healthy' %}text-emerald-600{% else %}text-sky-600{% endif %}">
+                        {{ project.health.status }}
+                    </span>
+                </div>
+                <p class="text-xs text-slate-600 mt-2 leading-5">{{ project.health.summary }}</p>
+            </div>
+            <div class="rounded-2xl border border-cyan-100 bg-cyan-50/70 p-3 mb-4">
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-700">Client Update</p>
+                <p class="text-xs text-slate-700 mt-2 leading-5">{{ project.client_update }}</p>
+            </div>
+            <div class="flex justify-between items-center text-xs">
+                <span class="font-medium text-gray-500"><i class="fa-regular fa-calendar mr-1"></i> Due: {{ project.deadline|date:"M d, Y"|default:"No deadline" }}</span>
+                <span class="font-medium {% if project.priority == 'High' %}text-red-500{% elif project.priority == 'Medium' %}text-yellow-600{% else %}text-green-500{% endif %}">
+                    <i class="fa-solid fa-flag mr-1"></i>{{ project.priority }} · {{ project.project_type }}
+                </span>
+            </div>
+        </div>
+        <div class="bg-gray-50 p-3 px-5 border-t border-gray-100 flex justify-between items-center">
+             <div class="flex space-x-3">
+                 <a href="{% url 'project_update' project.id %}" class="text-gray-400 hover:text-indigo-600 transition-colors" title="Edit Project"><i class="fa-solid fa-edit"></i></a>
+                 <a href="{% url 'project_delete' project.id %}" class="text-gray-400 hover:text-red-500 transition-colors" title="Delete Project"><i class="fa-solid fa-trash"></i></a>
+             </div>
+             <a href="{% url 'task_list' %}?project={{ project.id }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-800">View tasks &rarr;</a>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-span-full py-16 text-center text-gray-500 panel-strong rounded-[26px] border-dashed">
+        <i class="fa-solid fa-briefcase text-4xl mb-4 text-gray-300"></i>
+        <p>No projects found. Ready to start something new?</p>
+        <a href="{% url 'project_create' %}" class="inline-block mt-4 text-indigo-600 hover:underline font-medium">Create your first project</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
